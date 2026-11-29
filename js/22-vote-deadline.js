@@ -14,14 +14,18 @@ function vdFor(weekKey){
   const ds = fmtDate(d);
   return { date:ds, time:r.time, off:r.off, custom: r===ov, ms: new Date(`${ds}T${r.time}:00+09:00`).getTime(), label: `${VD_DOW[d.getDay()]}요일 ${r.time}` };
 }
-function vdClosed(weekKey){ return Date.now() >= vdFor(weekKey).ms; }
+/* 관리자 수동 설정: 'closed'(지금 마감) / 'open'(마감 시각이 지나도 다시 열어 둠). 없으면 시각 규칙을 따릅니다. */
+function vdManual(weekKey){ const m = appData && appData.voteDeadline && appData.voteDeadline.manual && appData.voteDeadline.manual[weekKey]; return (m==='closed'||m==='open') ? m : null; }
+function vdClosed(weekKey){ const m = vdManual(weekKey); if(m) return m==='closed'; return Date.now() >= vdFor(weekKey).ms; }
 /* 일반 회원에게만 적용(관리자는 마감 후에도 수정 가능) */
 function vdIsLocked(weekKey){ try{ return vdClosed(weekKey) && !isAdminUser(); }catch(e){ return false; } }
 function vdNotifyLocked(weekKey){ toast(`투표가 마감되었습니다. (${vdFor(weekKey).label}) 변경이 필요하면 관리자에게 요청해 주세요.`); }
 /* 홈 투표 카드 제목 옆 상태 배지 */
 function vdPillHtml(weekKey){
   try{
-    const v = vdFor(weekKey), left = v.ms - Date.now();
+    const v = vdFor(weekKey), left = v.ms - Date.now(), man = vdManual(weekKey);
+    if(man==='closed') return `<span class="vd-pill x" title="관리자가 마감함">🔒 마감</span>`;
+    if(man==='open') return `<span class="vd-pill g" title="관리자가 다시 열어 둠">🔓 투표 중</span>`;
     if(left <= 0) return `<span class="vd-pill x" title="${escapeHtml(v.label)} 마감">🔒 마감</span>`;
     const h = left/3600000;
     if(h <= 3){ const m = Math.max(1, Math.ceil(left/60000)); return `<span class="vd-pill o" title="${escapeHtml(v.label)} 마감">⏰ ${m>=60?Math.floor(m/60)+'시간 '+(m%60?m%60+'분 ':''):m+'분 '}남음</span>`; }
@@ -49,7 +53,7 @@ function openDeadlineSheet(){
   const el = nrSheet('', ()=>{});
   const sheet = el.querySelector('.sh-sheet');
   const draw = ()=>{
-    const v = vdFor(S.wk);
+    const v = vdFor(S.wk), man = vdManual(S.wk);
     S.off = S.off==null ? v.off : S.off; S.time = S.time==null ? v.time : S.time;
     const d = parseYMD(S.wk); d.setDate(d.getDate()+S.off); const dsp = fmtDate(d);
     const pv = new Date(`${dsp}T${S.time}:00+09:00`).getTime();
@@ -60,7 +64,9 @@ function openDeadlineSheet(){
       <div class="sh-hd">마감 요일 <small>그 주 일요일 기준</small></div><div class="sh-chips">${VD_DOW.map((n,i)=>`<button type="button" data-off="${i}" class="${S.off===i?'on':''}">${n}</button>`).join('')}</div>
       <div class="sh-hd">마감 시간</div><div class="sh-chips">${TIMES.map(t=>`<button type="button" data-time="${t}" class="${S.time===t?'on':''}">${t}</button>`).join('')}</div>
       <div class="sh-res" style="margin-top:12px">⏰ <b>${dsp.slice(5).replace('-','/')}(${VD_DOW[d.getDay()]}) ${S.time}</b> 마감 · ${leftTx}</div>
-      <div class="sh-btns" style="margin-top:12px"><button type="button" class="sh-ghost" data-a="all">매주 기본값으로</button><button type="button" class="sh-save" data-a="week">이 주만 적용</button></div>`;
+      <div class="sh-btns" style="margin-top:12px"><button type="button" class="sh-ghost" data-a="all">매주 기본값으로</button><button type="button" class="sh-save" data-a="week">이 주만 적용</button></div>
+      <div class="sh-hd">수동 마감 <small>${man==='closed'?'지금 관리자가 마감한 상태':(man==='open'?'마감 시각이 지나도 열어 둔 상태':(vdClosed(S.wk)?'시각이 지나 마감된 상태':'지금은 열려 있음'))}</small></div>
+      <div class="sh-btns">${vdClosed(S.wk)?`<button type="button" class="sh-save" data-a="reopen" style="background:#2f7df6;color:#fff">🔓 다시 열기</button>`:`<button type="button" class="sh-save" data-a="close" style="background:#ff6b6e;color:#fff">🔒 지금 바로 마감</button>`}${man?`<button type="button" class="sh-ghost" data-a="auto">자동으로 되돌리기</button>`:''}</div>`;
   };
   S.off = vdFor(S.wk).off; S.time = vdFor(S.wk).time; draw();
   el.addEventListener('click', async (e)=>{
@@ -73,10 +79,14 @@ function openDeadlineSheet(){
     await mutateAppData(d=>{
       d.voteDeadline = d.voteDeadline || { rule:{ off:0, time:'15:00' }, weeks:{} };
       if(!d.voteDeadline.weeks) d.voteDeadline.weeks = {};
-      if(b.dataset.a==='all'){ d.voteDeadline.rule = { off:S.off, time:S.time }; delete d.voteDeadline.weeks[S.wk]; }
-      else d.voteDeadline.weeks[S.wk] = { off:S.off, time:S.time };
+      if(!d.voteDeadline.manual) d.voteDeadline.manual = {};
+      if(b.dataset.a==='close') d.voteDeadline.manual[S.wk] = 'closed';
+      else if(b.dataset.a==='reopen') d.voteDeadline.manual[S.wk] = 'open';
+      else if(b.dataset.a==='auto') delete d.voteDeadline.manual[S.wk];
+      else if(b.dataset.a==='all'){ d.voteDeadline.rule = { off:S.off, time:S.time }; delete d.voteDeadline.weeks[S.wk]; }
+      else if(b.dataset.a==='week') d.voteDeadline.weeks[S.wk] = { off:S.off, time:S.time };
     });
     nrClose(); try{ renderNoticeHub(); renderHomeTab(); }catch(_){}
-    toast(b.dataset.a==='all' ? '매주 기본 마감을 저장했습니다.' : '이 주의 마감 시각을 저장했습니다.');
+    toast({all:'매주 기본 마감을 저장했습니다.', week:'이 주의 마감 시각을 저장했습니다.', close:'투표를 마감했습니다.', reopen:'투표를 다시 열었습니다.', auto:'마감을 자동 규칙으로 되돌렸습니다.'}[b.dataset.a]);
   });
 }
