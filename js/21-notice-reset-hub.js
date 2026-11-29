@@ -22,7 +22,8 @@ function renderNoticeHub(){
   root.innerHTML = `
     <button type="button" class="nr-lc" data-a="notice"><i>📢</i><div><b>공지사항</b><small>${has?escapeHtml(n.title||n.body):'등록된 공지가 없습니다'}</small></div><span>›</span></button>
     <button type="button" class="nr-lc" data-a="nudge"><i>🔔</i><div><b>참여 독려 알림</b><small>연속 ${typeof NUDGE_MIN!=='undefined'?NUDGE_MIN:5}경기 이상 불참 · 대상 ${nd}명</small></div><em>보내기</em></button>
-    <button type="button" class="nr-lc" data-a="vote"><i>🗳️</i><div><b>투표 독려 알림</b><small>${(typeof defaultWsWeek==='function' && defaultWsWeek()===1)?'다음':'이번'} 주 미투표 ${uv}명</small></div><em>보내기</em></button>`;
+    <button type="button" class="nr-lc" data-a="vote"><i>🗳️</i><div><b>투표 독려 알림</b><small>${(typeof defaultWsWeek==='function' && defaultWsWeek()===1)?'다음':'이번'} 주 미투표 ${uv}명</small></div><em>보내기</em></button>
+    <button type="button" class="nr-lc" data-a="deadline"><i>⏰</i><div><b>투표 마감 설정</b><small>${(()=>{ try{ return '기본 '+vdFor(getWeekStart(todayStr())).label+' 마감 · 주별 변경 가능'; }catch(_){ return ''; } })()}</small></div><span>›</span></button>`;
 }
 function openNoticeSheet(){
   const n = appData.notice || {};
@@ -121,6 +122,7 @@ function openAllResetSheet(){
     if(b.dataset.a==='notice') openNoticeSheet();
     else if(b.dataset.a==='nudge') openNudgeSheet();
     else if(b.dataset.a==='vote') openVoteAlertSheet();
+    else if(b.dataset.a==='deadline') openDeadlineSheet();
   });
   rh.addEventListener('click', (e)=>{
     const c = e.target.closest('[data-wk]'); if(c){ NR.wk = c.dataset.wk; renderResetHub(); return; }

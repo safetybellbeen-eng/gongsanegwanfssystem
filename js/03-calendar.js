@@ -5,7 +5,7 @@ const SUPABASE_KEY = 'sb_publishable_GY9qgB0wVnh2YmYWO9qrTA_OK-chx5W';
 const supabaseClient = (typeof supabase !== 'undefined') ? supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
 const SUPABASE_ROW_ID = 1; // app_state 테이블의 고정 행(row) id — 팀 전체가 공유하는 데이터 한 덩어리
 
-function emptyAppData(){ return { venues:{}, votedDates:[], votes:{}, members:{}, weekAvailability:{}, weekAbsence:{}, weekOverride:{}, actualAttendance:{}, matchGuests:{}, excludedWeeks:[], statAdjustments:{}, matchTimeWindow:{startHour:19,endHour:21}, kakaoJsKey:'', notice:{title:'',body:'',updatedAt:null}, kmaApiKey:'', knownAutoVenues:[], venueAddrs:{} }; }
+function emptyAppData(){ return { venues:{}, votedDates:[], votes:{}, members:{}, weekAvailability:{}, weekAbsence:{}, weekOverride:{}, actualAttendance:{}, matchGuests:{}, excludedWeeks:[], statAdjustments:{}, matchTimeWindow:{startHour:19,endHour:21}, kakaoJsKey:'', notice:{title:'',body:'',updatedAt:null}, kmaApiKey:'', knownAutoVenues:[], venueAddrs:{}, voteDeadline:{ rule:{off:0,time:'15:00'}, weeks:{} } }; }
 let appData = emptyAppData();
 
 /* 주간 투표 행 비교용 도우미 */
@@ -63,7 +63,8 @@ async function remoteLoad(){
       matchTimeWindow: record.matchTimeWindow||{startHour:19,endHour:21},
       kakaoJsKey: record.kakaoJsKey || '',
       knownAutoVenues: Array.isArray(record.knownAutoVenues) ? record.knownAutoVenues : [],
-      venueAddrs: (record.venueAddrs && typeof record.venueAddrs==='object') ? record.venueAddrs : {}
+      venueAddrs: (record.venueAddrs && typeof record.venueAddrs==='object') ? record.venueAddrs : {},
+      voteDeadline: (record.voteDeadline && typeof record.voteDeadline==='object') ? record.voteDeadline : { rule:{off:0,time:'15:00'}, weeks:{} }
     };
     /* 참석 집계(votes)는 week_votes에서 파생되는 값인데, 동시 저장 등으로 뒤처질 수 있어 홈·출석 탭 숫자가 달라지는 일이 있었습니다.
        이번 주부터의 주(週)는 불러올 때마다 원본(week_votes) 기준으로 다시 계산해 항상 같은 숫자가 나오게 합니다. 지난 주 기록은 건드리지 않습니다. */
@@ -660,7 +661,9 @@ async function renderMatchPanel(){
     if(!submitBtn) return;
     const n = draft.picks.size;
     let label, disabled = false;
-    if(iAmInjured){ label = '부상 중에는 투표할 수 없습니다'; disabled = true; }
+    const vdLock = (typeof vdIsLocked==='function') && vdIsLocked(weekKey);
+    if(vdLock){ label = '🔒 투표가 마감되었습니다'; disabled = true; }
+    else if(iAmInjured){ label = '부상 중에는 투표할 수 없습니다'; disabled = true; }
     else if(!draft.dirty){ label = draft.abs ? '불참으로 저장됨' : (n ? `저장됨 · ${n}일 선택` : '날짜를 선택하세요'); disabled = true; }
     else if(draft.abs){ label = '불참으로 저장'; }
     else if(n){ label = `투표하기 · ${n}일 선택`; }

@@ -2404,3 +2404,10 @@ button,.more-row,.tab-btn,.home-quick-btn{touch-action:manipulation;}
 #homeVoteCard .hv-title{align-items:center;gap:10px;}
 #homeVoteCard .hv-title svg{width:30px;height:30px;}
 #homeVoteCard .hv-title b{line-height:1.2;margin:0;}
+
+/* v83 투표 마감 배지 (홈 투표 카드) */
+.vd-pill{display:inline-block;flex-shrink:0;margin-left:6px;border-radius:999px;padding:3px 8px;font-size:10.5px;font-weight:800;line-height:1.2;white-space:nowrap;vertical-align:middle;}
+.vd-pill.g{background:#b6f23a;color:#0b0f14;}.vd-pill.o{background:#ffb15c;color:#0b0f14;}.vd-pill.x{background:#3a4452;color:#cbd5e1;}
+#homeVoteCard .hv-title{flex-wrap:nowrap;}
+#homeVoteCard .hv-tt{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-width:0;}
+#homeVoteCard .hv-tt .vd-pill{margin-left:0;}
