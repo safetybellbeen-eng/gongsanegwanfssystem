@@ -112,7 +112,7 @@ function mcMaybePopup(){
         const t = todayStr();
         const d = Object.keys(appData.votes||{}).filter(x=>/^\d{4}-\d{2}-\d{2}$/.test(x) && x>=t && (appData.votes[x]||[]).length>0).sort()[0];
         const c = d && mcFor(d);
-        if(c){ el.classList.add('nm-cancelled'); el.insertAdjacentHTML('afterbegin', `<div class="mc-ban"><span class="mc-pill">💥 폭파됨</span><p>${escapeHtml(c.reason||'')}</p></div>`); }
+        if(c){ el.classList.add('nm-cancelled'); el.insertAdjacentHTML('afterbegin', `<div class="mc-ban"><div class="mc-ban-in"><div class="mc-em">💥</div><h3>경기 폭파</h3><div class="mc-d">${mcDateLabel(d)}</div><div class="mc-rs"><small>폭파 사유</small>${escapeHtml(c.reason||'').replace(/\n/g,'<br>')}</div></div></div>`); }
         else el.classList.remove('nm-cancelled');
       }
     }catch(e){}

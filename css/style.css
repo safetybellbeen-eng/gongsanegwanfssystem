@@ -2428,3 +2428,11 @@ button,.more-row,.tab-btn,.home-quick-btn{touch-action:manipulation;}
 .mc-ban p{margin:0;font-size:12px;line-height:1.5;color:#f1d6d7;}.mc-pill{flex-shrink:0;background:#ff6b6e;color:#fff;font-size:10.5px;font-weight:800;border-radius:999px;padding:3px 9px;}
 #heroMatchCard.nm-cancelled > *:not(.mc-ban){opacity:.45;filter:grayscale(.7);}
 .mf-conf.mc{border-color:#ff6b6e;background:#2a1417;}.mf-conf.mc .mf-conf-t{text-decoration:line-through;opacity:.6;}
+
+/* v88: 홈 카드 폭파 배너 → 중앙 팝업형 */
+#heroMatchCard.nm-cancelled{min-height:330px;}
+#heroMatchCard .mc-ban{position:absolute;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;padding:14px;margin:0;background:rgba(0,0,0,.5);border:0;border-radius:inherit;}
+#heroMatchCard .mc-ban-in{width:100%;max-width:340px;background:#141a22;border:1.5px solid #ff6b6e;border-radius:22px;padding:18px 16px 14px;text-align:center;color:#fff;box-shadow:0 0 40px rgba(255,107,110,.28),0 10px 30px rgba(0,0,0,.55);}
+#heroMatchCard .mc-ban .mc-em{font-size:54px;}
+#heroMatchCard .mc-ban h3{margin:8px 0 3px;font-size:20px;}
+#heroMatchCard .mc-ban .mc-rs{margin:12px 0 0;font-size:14px;}
