@@ -2411,3 +2411,20 @@ button,.more-row,.tab-btn,.home-quick-btn{touch-action:manipulation;}
 #homeVoteCard .hv-title{flex-wrap:nowrap;}
 #homeVoteCard .hv-tt{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-width:0;}
 #homeVoteCard .hv-tt .vd-pill{margin-left:0;}
+
+/* v85 경기 폭파 */
+.mc-open{width:100%;height:46px;margin-top:10px;border:1.5px solid #ff6b6e;border-radius:14px;background:rgba(255,107,110,.12);color:#ff8c8e;font:inherit;font-weight:900;font-size:14px;cursor:pointer;}
+.mc-mt{display:flex;align-items:center;gap:10px;border:1.5px solid #ff6b6e;background:#2a1417;border-radius:12px;padding:10px 12px;margin-top:2px;}.mc-mt span{font-size:22px;}.mc-mt b{font-size:17px;display:block;}.mc-mt small{display:block;color:#b9a3a4;font-size:11.5px;}
+.mc-who{display:flex;flex-wrap:wrap;gap:5px;}.mc-who i{font-style:normal;background:#1d2733;border-radius:10px;padding:4px 9px;font-size:11.5px;color:#cfd9de;}.mc-who i.ok{background:#17240f;color:#b6f23a;}
+.mc-ck{display:flex;align-items:center;gap:8px;font-size:12px;color:#9db0b8;margin-top:10px;}
+.mc-go{width:100%;height:48px;margin-top:12px;border:0;border-radius:14px;background:#ff6b6e;color:#fff;font:inherit;font-weight:900;font-size:15px;cursor:pointer;}
+.mc-done{background:#10171c;border:1px solid #2a3a43;border-radius:13px;padding:11px 12px;margin-top:8px;}.mc-done b{display:block;font-size:14px;}.mc-done small{display:block;color:#8fa2ab;font-size:11.5px;margin-top:2px;line-height:1.45;}
+.mc-dim{position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:20px;}
+.mc-pop{width:100%;max-width:360px;background:#141a22;border:1.5px solid #ff6b6e;border-radius:22px;padding:22px 18px 16px;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.6);color:#fff;}
+.mc-em{font-size:46px;line-height:1;}.mc-pop h3{margin:8px 0 3px;font-size:20px;}.mc-d{font-size:12.5px;color:#9aa5b1;}
+.mc-rs{margin:14px 0;background:#0b0f14;border-radius:14px;padding:12px 13px;text-align:left;font-size:13.5px;line-height:1.6;word-break:keep-all;}.mc-rs small{display:block;color:#8fa2ab;font-size:10.5px;margin-bottom:3px;}
+.mc-ok{width:100%;height:48px;border:0;border-radius:14px;background:#b6f23a;color:#111;font:inherit;font-weight:900;font-size:15px;cursor:pointer;}.mc-ft{font-size:10.5px;color:#7c8794;margin-top:9px;}
+.mc-ban{display:flex;gap:8px;align-items:flex-start;background:#2a1417;border:1px solid rgba(255,107,110,.55);border-radius:12px;padding:9px 11px;margin-bottom:10px;position:relative;z-index:2;}
+.mc-ban p{margin:0;font-size:12px;line-height:1.5;color:#f1d6d7;}.mc-pill{flex-shrink:0;background:#ff6b6e;color:#fff;font-size:10.5px;font-weight:800;border-radius:999px;padding:3px 9px;}
+#heroMatchCard.nm-cancelled > *:not(.mc-ban){opacity:.45;filter:grayscale(.7);}
+.mf-conf.mc{border-color:#ff6b6e;background:#2a1417;}.mf-conf.mc .mf-conf-t{text-decoration:line-through;opacity:.6;}

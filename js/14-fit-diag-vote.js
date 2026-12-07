@@ -194,7 +194,7 @@ function defaultWsWeek(){
   if(window.__wsWeek===0 || window.__wsWeek===1) return window.__wsWeek;
   try{
     const info = getWeekInfo(getWeekStart(todayStr()));
-    return (info.confirmedDates.length && [...info.confirmedDates].sort().pop() < todayStr()) ? 1 : 0;
+    return (info.confirmedDates.length && ([...info.confirmedDates].sort().pop() < todayStr() || (typeof mcFor==='function' && info.confirmedDates.every(d=>mcFor(d))))) ? 1 : 0;
   }catch(e){ return 0; }
 }
 /* ---------- 투표 알림: 이번 주(현황에서 선택한 주) 미투표 회원에게만 푸시 ---------- */

@@ -285,7 +285,7 @@ function focusConfirmedMatchPin(){
   try{
     if(!map || typeof appData==='undefined' || !appData) return false;
     const todayS = todayStr();
-    const d = Object.keys(appData.votes||{}).filter(x=>/^\d{4}-\d{2}-\d{2}$/.test(x) && x>=todayS && (appData.votes[x]||[]).length>0).sort()[0];
+    const d = Object.keys(appData.votes||{}).filter(x=>/^\d{4}-\d{2}-\d{2}$/.test(x) && x>=todayS && (appData.votes[x]||[]).length>0 && !(typeof mcFor==='function' && mcFor(x))).sort()[0];
     if(!d) return false;
     const v = getVenueInfo(d); if(!v || !v.name) return false;
     const pr = findVenuePreset(v.name) || findVenuePreset(baseVenueName(v.name));

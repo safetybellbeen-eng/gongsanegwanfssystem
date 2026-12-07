@@ -84,7 +84,7 @@ function renderHomeTab(){
     // 이번 주 확정 경기일이 모두 지났으면(주 1회 경기라 의미가 없어지므로) 다음 주 투표 기준으로 넘깁니다.
     let weekKey = thisWeekKey;
     const thisInfo = getWeekInfo(thisWeekKey);
-    const isNextWeek = !!(thisInfo.confirmedDates.length && [...thisInfo.confirmedDates].sort().pop() < todayStr());
+    const isNextWeek = !!(thisInfo.confirmedDates.length && ([...thisInfo.confirmedDates].sort().pop() < todayStr() || (typeof mcFor==='function' && thisInfo.confirmedDates.every(d=>mcFor(d)))));
     if(isNextWeek){ const nb = parseYMD(thisWeekKey); nb.setDate(nb.getDate()+7); weekKey = fmtDate(nb); }
     const info = isNextWeek ? getWeekInfo(weekKey) : thisInfo;
     const sorted = info.dates.map(d=>({d, c: info.counts[d]||0})).filter(x=>x.c>0).sort((a,b)=>b.c-a.c).slice(0,3);
