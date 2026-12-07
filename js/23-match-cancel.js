@@ -91,7 +91,7 @@ function mcMaybePopup(){
     const el = document.createElement('div'); el.id = 'mcPop'; el.className = 'mc-dim';
     el.innerHTML = `<div class="mc-pop" role="alertdialog" aria-label="경기 폭파 안내"><div class="mc-em">💥</div><h3>경기가 폭파됐어요</h3>
       <div class="mc-d">${mcDateLabel(d)}${v.name?' · '+escapeHtml(v.name):''}</div>
-      <div class="mc-rs"><small>관리자 안내</small>${escapeHtml(c.reason||'').replace(/\n/g,'<br>')}</div>
+      <div class="mc-rs"><small>폭파 사유</small>${escapeHtml(c.reason||'').replace(/\n/g,'<br>')}</div>
       <button type="button" class="mc-ok">확인했어요</button><div class="mc-ft">참석 투표하신 분께만 전달된 안내입니다</div></div>`;
     el.querySelector('.mc-ok').addEventListener('click', async ()=>{
       el.remove();
