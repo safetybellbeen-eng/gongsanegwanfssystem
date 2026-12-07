@@ -19,7 +19,7 @@ function getPlayedMatchDates(limit){
   const todayS = todayStr();
   const excluded = new Set(appData.excludedWeeks || []);
   return Object.keys(appData.votes||{})
-    .filter(d=>/^\d{4}-\d{2}-\d{2}$/.test(d) && d<=todayS && (appData.votes[d]||[]).length>0 && !excluded.has(getWeekStart(d)))
+    .filter(d=>/^\d{4}-\d{2}-\d{2}$/.test(d) && d<=todayS && (appData.votes[d]||[]).length>0 && !excluded.has(getWeekStart(d)) && !(typeof mcFor==='function' && mcFor(d)))
     .sort().reverse().slice(0, limit||30);
 }
 function renderAttendStatus(){

@@ -16,7 +16,7 @@ function getMatchDatesDesc(){
   const set = new Set();
   Object.keys(act).forEach(d=>{ if(ok.test(d) && d<=t && act[d] && act[d].finalized) set.add(d); });
   Object.keys(votes).forEach(d=>{ if(ok.test(d) && d<t && (votes[d]||[]).length>0) set.add(d); });
-  return [...set].filter(d=>!ex.has(getWeekStart(d))).sort().reverse();
+  return [...set].filter(d=>!ex.has(getWeekStart(d)) && !(typeof mcFor==='function' && mcFor(d))).sort().reverse();
 }
 function attendedOn(name, d){
   const a = appData.actualAttendance && appData.actualAttendance[d];

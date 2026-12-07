@@ -3,6 +3,8 @@
    appData.matchCancels[날짜] = { reason, at, by, targets:[이름], readBy:{이름:시각} } */
 function mcFor(date){ const c = appData && appData.matchCancels && appData.matchCancels[date]; return (c && typeof c==='object') ? c : null; }
 function mcDateLabel(date){ const o = parseYMD(date); const v = (typeof getVenueInfo==='function' && getVenueInfo(date)) || {}; return `${o.getMonth()+1}/${o.getDate()}(${weekdayKR[o.getDay()]})${v.time?' '+String(v.time).slice(0,5):''}`; }
+/* 한 주의 확정 경기가 전부 폭파됐는지(그런 주는 미투표 통계에서도 제외) */
+function mcWeekAllCancelled(wk){ try{ const ds = getWeekDates(wk).filter(d=>((appData.votes||{})[d]||[]).length>0); return ds.length>0 && ds.every(d=>mcFor(d)); }catch(e){ return false; } }
 function mcUpcomingCancelled(){ const t = todayStr(); return Object.keys((appData&&appData.matchCancels)||{}).filter(d=>d>=t && mcFor(d)).sort(); }
 
 /* ----- 관리자 시트 ----- */
@@ -75,7 +77,7 @@ function openCancelSheet(){
     }catch(err){ console.error(err); toast('처리하지 못했습니다. 잠시 후 다시 시도해 주세요.'); }
   });
 }
-function mcRefreshViews(){ try{ renderHeroMatch(); }catch(_){} try{ renderHomeTab(); }catch(_){} try{ if(typeof mfRenderSheet==='function' && MF && MF.sel) mfRenderSheet(); }catch(_){} }
+function mcRefreshViews(){ try{ computeAttendanceStats(); }catch(_){} try{ if(typeof renderAttendStatus==='function') renderAttendStatus(); }catch(_){} try{ if(typeof renderRanking==='function') renderRanking(); }catch(_){} try{ if(typeof renderMatchStats==='function') renderMatchStats(); }catch(_){} try{ renderHeroMatch(); }catch(_){} try{ renderHomeTab(); }catch(_){} try{ if(typeof mfRenderSheet==='function' && MF && MF.sel) mfRenderSheet(); }catch(_){} }
 
 /* ----- 팀원 팝업 ----- */
 function mcMaybePopup(){

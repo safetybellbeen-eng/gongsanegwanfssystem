@@ -37,7 +37,7 @@ function computeAttendanceStats(){
   __joinCache = null;
   const excludedWeeks = new Set(appData.excludedWeeks || []);
   const validDateKeys = Object.keys(appData.votes)
-    .filter(k=>/^\d{4}-\d{2}-\d{2}$/.test(k) && !excludedWeeks.has(getWeekStart(k)));
+    .filter(k=>/^\d{4}-\d{2}-\d{2}$/.test(k) && !excludedWeeks.has(getWeekStart(k)) && !(typeof mcFor==='function' && mcFor(k))); // 폭파된 경기는 참석·불참 집계 제외
   const stats = {};
   validDateKeys.forEach(date=>{
     getEffectiveVotesForDate(date).forEach(v=>{
@@ -56,7 +56,7 @@ function computeAttendanceStats(){
   // - 관리자가 "미투표 통계 제외 주간"으로 지정한 주는 시험운영 등으로 팀 순위 전체(참석·미투표·불참) 집계에서 건너뜁니다.
   const currentWeekKey = getWeekStart(todayStr());
   const weekKeys = Object.keys(appData.weekAvailability||{})
-    .filter(wk=>wk<=currentWeekKey && !excludedWeeks.has(wk));
+    .filter(wk=>wk<=currentWeekKey && !excludedWeeks.has(wk) && !(typeof mcWeekAllCancelled==='function' && mcWeekAllCancelled(wk))); // 경기가 모두 폭파된 주는 미투표 집계 제외
   const approvedNames = getApprovedNonAdminNames();
   const missCounts = {};
   approvedNames.forEach(n=>missCounts[n]=0);

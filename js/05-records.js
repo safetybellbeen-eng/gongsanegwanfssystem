@@ -1,7 +1,7 @@
 /* ---------- 경기 진행 기록 (월별 확정 횟수 · 누적 진행 횟수) ---------- */
 function computeMatchStats(){
   // appData.votes의 키는 (동점이 아닌 한) 확정된 경기 날짜만 존재합니다.
-  const confirmedDates = Object.keys(appData.votes||{}).filter(d=>/^\d{4}-\d{2}-\d{2}$/.test(d) && (appData.votes[d]||[]).length>0).sort();
+  const confirmedDates = Object.keys(appData.votes||{}).filter(d=>/^\d{4}-\d{2}-\d{2}$/.test(d) && (appData.votes[d]||[]).length>0 && !(typeof mcFor==='function' && mcFor(d))).sort(); // 폭파된 경기는 진행 기록에서 제외
   const todayS = todayStr();
   const played = confirmedDates.filter(d=>d<=todayS);
   const upcoming = confirmedDates.filter(d=>d>todayS);
