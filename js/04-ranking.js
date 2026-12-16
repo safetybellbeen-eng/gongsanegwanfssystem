@@ -330,11 +330,37 @@ function isInjuredDuringWeek(name, weekKey){
   if(!m || !m.injuryStart || !m.injuryEnd) return false;
   return getWeekDates(weekKey).some(d=>d>=m.injuryStart && d<=m.injuryEnd);
 }
+/* 부상 이력: 저장된 기록(injuryLog) + 기록이 없던 시절의 현재 부상 기간 */
+function injuryLogOf(name){
+  const m = appData && appData.members && appData.members[name]; if(!m) return [];
+  const log = Array.isArray(m.injuryLog) ? m.injuryLog.slice() : [];
+  if(!log.length && m.injuryStart && m.injuryEnd) log.push({ start:m.injuryStart, end:m.injuryEnd });
+  return log.filter(x=>x && x.start && x.end);
+}
+function injuryStatsOf(name){
+  const t = todayStr();
+  const started = injuryLogOf(name).filter(x=>x.start<=t).sort((a,b)=>a.start<b.start?-1:1);
+  const days = started.reduce((n,x)=> n + daysBetween(x.start, x.end<t?x.end:t) + 1, 0);
+  return { count: started.length, days, periods: started };
+}
 async function setInjuryPeriod(name, startDate, endDate){
   const fresh = await mutateAppData(data=>{
     if(data.members && data.members[name]){
-      data.members[name].injuryStart = startDate || '';
-      data.members[name].injuryEnd = endDate || '';
+      const m = data.members[name];
+      /* 부상 이력(횟수·기간·일수)용 기록: 같은 부상의 날짜 수정은 덮어쓰고, 겹치지 않는 새 기간이면 1회 추가합니다. */
+      const log = Array.isArray(m.injuryLog) ? m.injuryLog : [];
+      if(!log.length && m.injuryStart && m.injuryEnd) log.push({ start:m.injuryStart, end:m.injuryEnd });
+      const last = log[log.length-1], t = todayStr();
+      if(startDate && endDate){
+        if(last && startDate<=last.end && endDate>=last.start) { last.start = startDate; last.end = endDate; }
+        else log.push({ start:startDate, end:endDate });
+      } else if(last){
+        if(last.start>t) log.pop();                       // 시작 전에 취소
+        else if(last.end>=t) last.end = t;                // 일찍 복귀
+      }
+      m.injuryLog = log;
+      m.injuryStart = startDate || '';
+      m.injuryEnd = endDate || '';
     }
   });
   const ok = (fresh === appData);   // 저장 성공 시에만 appData가 새 데이터로 교체됨
