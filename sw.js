@@ -3,7 +3,7 @@
    - 우리 도메인의 정적 파일만 캐시하고, 외부 API(JSONBin·카카오맵·날씨·폰트 등)는 그대로 네트워크로 보냄
    - 알림을 눌렀을 때 앱 창을 포커스하거나 새로 여는 역할
 */
-const CACHE_NAME = 'gongsaengwan-v89';
+const CACHE_NAME = 'gongsaengwan-v90';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -32,6 +32,7 @@ const CORE_ASSETS = [
   './js/22-vote-deadline.js',
   './js/23-match-cancel.js',
   './js/24-plab-apply.js',
+  './js/25-water-duty.js',
   './manifest.json',
   './assets/club-emblem.png',
   './assets/splash.jpg',
@@ -111,7 +112,7 @@ self.addEventListener('notificationclick', (event) => {
   event.waitUntil(
     self.clients.matchAll({ type: 'window' }).then((clientList) => {
       for (const client of clientList) {
-        if ('focus' in client) { if (plab) client.postMessage({ type: 'plab', date: plab }); return client.focus(); }
+        if ('focus' in client) { if (plab) client.postMessage({ type: nd.kind === 'water' ? 'water' : 'plab', date: plab }); return client.focus(); }
       }
       if (self.clients.openWindow) return self.clients.openWindow(url);
     })
@@ -130,6 +131,6 @@ self.addEventListener('push', (event) => {
     renotify: true,
     requireInteraction: !!d.urgent,
     vibrate: d.urgent ? [300, 120, 300, 120, 300] : [200, 100, 200],
-    data: { url: d.url || './index.html', date: d.date || '' }
+    data: { url: d.url || './index.html', date: d.date || '', kind: d.kind || '' }
   }));
 });
