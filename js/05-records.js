@@ -132,7 +132,7 @@ function renderTeamRecords(attendList, missList, noShowList, stats, missCounts){
         <b>${escapeHtml(myName||'')}</b>
         <div>참석 <em class="g">${mine?mine.yes:0}회</em>${myRank>=0?` · 팀 ${myRank+1}위`:''}</div>
         <div>미투표 <em class="y">${(missCounts&&missCounts[myName])||0}회</em> · 불참 <em class="r">${mine?mine.no:0}회</em></div>
-        ${(()=>{ try{ const j = injuryStatsOf(myName); if(!j.count) return ''; const f = x=>x.slice(5).replace('-','/'); const ps = j.periods.slice(-3).reverse().map(x=>`${f(x.start)}~${f(x.end)}`).join(', ');
+        ${(()=>{ try{ const j = injuryStatsOf(myName); if(!j.count) return `<div>🤕 부상 <em style="color:#8fa2ab">없음</em> <small style="display:inline">(0회 · 0일)</small></div>`; const f = x=>x.slice(5).replace('-','/'); const ps = j.periods.slice(-3).reverse().map(x=>`${f(x.start)}~${f(x.end)}`).join(', ');
           return `<div>🤕 부상 <em class="r">${j.count}회</em> · 총 <em class="r">${j.days}일</em></div><small>기간 ${ps}${j.periods.length>3?' 외':''}</small>`; }catch(e){ return ''; } })()}
         ${diffTxt?`<small>${diffTxt}</small>`:'<small>참석 기록이 아직 없어요</small>'}
       </div>
