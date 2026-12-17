@@ -2454,3 +2454,9 @@ button,.more-row,.tab-btn,.home-quick-btn{touch-action:manipulation;}
 #heroMatchCard .wd-row .e{font-size:24px;}#heroMatchCard .wd-row b{display:block;font-size:13.5px;}#heroMatchCard .wd-row small{display:block;font-size:11.5px;color:#a9d8f5;}
 #heroMatchCard .wd-row .st{margin-left:auto;flex-shrink:0;font-size:11px;font-weight:800;background:#ffb020;color:#1a1000;border-radius:999px;padding:3px 9px;}
 #heroMatchCard .wd-row .st.ok{background:#3ddc84;color:#06210f;}
+/* v93: 물 당번 줄 여백 정리 */
+#heroMatchCard .wd-row{margin:14px 0 16px;padding:8px 12px;border-radius:14px;gap:9px;}
+#heroMatchCard .wd-row .e{font-size:22px;line-height:1;}
+#heroMatchCard .wd-row b{font-size:13px;line-height:1.3;}
+#heroMatchCard .wd-row small{font-size:11.5px;line-height:1.35;margin-top:1px;}
+#heroMatchCard .wd-row .st{padding:4px 10px;}
