@@ -23,7 +23,7 @@ function wdShow(row){
         const { error } = await supabaseClient.from('water_duty').update({ ack_at: new Date().toISOString() }).eq('duty_date', row.duty_date);
         if(error) throw error;
         fetch(SUPABASE_URL + '/functions/v1/water-duty-reminder?ack=' + row.duty_date).catch(()=>{});
-        el.remove(); toast('확인 완료! 다른 참석자에게 알렸어요 💧');
+        el.remove(); toast('확인 완료! 다른 참석자에게 알렸어요 💧'); if(window.__wdRow) window.__wdRow.ack_at = new Date().toISOString(); wdPaint();
       }catch(e){ console.warn(e); b.disabled = false; b.textContent = '알겠어요 💪 (내가 사갈게요)'; toast('저장에 실패했어요. 다시 눌러주세요.'); }
     });
     document.body.appendChild(el);
@@ -39,10 +39,39 @@ async function wdMaybe(date){
   }catch(e){}
 }
 if('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', (e)=>{ if(e.data && e.data.type==='water'){ wdMaybe(e.data.date); } });
+/* 홈 경기 카드의 물 당번 한 줄 (경기 당일 추첨 후 ~ 경기 시작 전) */
+function wdPaint(){
+  try{
+    const el = document.getElementById('heroMatchCard'); if(!el) return;
+    el.querySelectorAll('.wd-row').forEach(x=>x.remove());
+    const row = window.__wdRow, d = todayStr();
+    if(!row || row.duty_date!==d || paStarted(d) || (typeof mcFor==='function' && mcFor(d))) return;
+    const heroDate = Object.keys(appData.votes||{}).filter(x=>/^\d{4}-\d{2}-\d{2}$/.test(x) && x>=d && (appData.votes[x]||[]).length>0).sort()[0];
+    if(heroDate!==d) return;
+    const me = row.member_name===myName, ok = !!row.ack_at, nm = escapeHtml(row.member_name);
+    const title = me ? '오늘의 물 당번 · 나!' : `오늘의 물 당번 · ${nm}`;
+    const sub = ok ? (me ? '내가 사 가는 중! 고마워요 🙏' : '사 오는 중! 믿고 있어요 🙏') : (me ? '물 한 통 부탁해요 🏃 (알겠어요를 눌러주세요)' : '물 한 통 · 나머지는 안 사도 돼요 😮‍💨');
+    const html = `<div class="wd-row"><span class="e">💧</span><div><b>${title}</b><small>${sub}</small></div><span class="st ${ok?'ok':''}">${ok?'OK ✅':'확인 전'}</span></div>`;
+    const anchor = el.querySelector('.nm3-roster');
+    if(anchor) anchor.insertAdjacentHTML('afterend', html); else el.insertAdjacentHTML('beforeend', html);
+  }catch(e){}
+}
+async function wdRefresh(force){
+  try{
+    if(!myName || !appData) return;
+    const now = Date.now();
+    if(!force && window.__wdAt && now-window.__wdAt<60000) return;
+    window.__wdAt = now;
+    window.__wdRow = await wdGet(todayStr());
+    wdPaint();
+  }catch(e){}
+}
+document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) wdRefresh(true); });
 (function(){
   const orig = window.renderHeroMatch;
   if(typeof orig==='function') window.renderHeroMatch = function(){
     const r = orig.apply(this, arguments);
+    wdPaint(); wdRefresh();
     if(!window.__wdChecked){ window.__wdChecked = true; setTimeout(()=>{
       const q = new URLSearchParams(location.search).get('water');
       if(q){ history.replaceState(null,'',location.pathname); wdMaybe(q); } else wdMaybe();

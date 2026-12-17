@@ -2448,3 +2448,9 @@ button,.more-row,.tab-btn,.home-quick-btn{touch-action:manipulation;}
 .mc-pop.wd{border-color:#4db8ff;box-shadow:0 0 60px rgba(77,184,255,.25),0 14px 40px rgba(0,0,0,.6);}
 .mc-pop.wd .mc-rs{background:#0b0f14;border-color:#26323a;color:#e6ecf0;}
 .mc-pop.wd .wd-ok{background:#4db8ff;color:#07121a;}
+
+/* v92: 홈 물 당번 한 줄 */
+#heroMatchCard .wd-row{margin:10px 0 0;border-radius:16px;background:rgba(77,184,255,.14);border:1px solid rgba(77,184,255,.5);padding:9px 12px;display:flex;align-items:center;gap:10px;position:relative;z-index:3;color:#fff;}
+#heroMatchCard .wd-row .e{font-size:24px;}#heroMatchCard .wd-row b{display:block;font-size:13.5px;}#heroMatchCard .wd-row small{display:block;font-size:11.5px;color:#a9d8f5;}
+#heroMatchCard .wd-row .st{margin-left:auto;flex-shrink:0;font-size:11px;font-weight:800;background:#ffb020;color:#1a1000;border-radius:999px;padding:3px 9px;}
+#heroMatchCard .wd-row .st.ok{background:#3ddc84;color:#06210f;}
